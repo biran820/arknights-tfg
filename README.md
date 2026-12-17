@@ -1093,3 +1093,14 @@ lore: {
   - 视觉抽检：首页展示框立绘正常、干员列表卡片与详情页立绘位置 / 裁切 / 蒙版无变化、移动端详情正常。
 - **改动文件**：`index.html`（`?v=0.32.0`，脚本 `defer`、移除 `archives.js / fullstories.js`、引入 `portrait-local.js`）、`assets/js/core.js`、`assets/js/views.js`、`assets/js/views-detail.js`、`assets/js/app.js`、`assets/css/content.css`、`assets/js/data/portrait-local.js`（新增）、`assets/img/portraits/*.webp`（新增 1730 张）、`tools/fetch-portrait-local.mjs`（新增）、`tools/build-portrait-local.py`（新增）、`_headers`（新增，可选）、`README.md`。
 - **维护说明**：若 `portraits.js` 重新生成或新增干员，先运行 `node tools/fetch-portrait-local.mjs` 再运行 `python tools/build-portrait-local.py`，即可增量补齐本地 WebP 与清单；缺失项自动回退远程原图。
+
+## 四十八、GitHub 部署与访问（v0.32.0，2026-12-17）
+
+- **仓库**：<https://github.com/biran820/arknights-tfg>（公开，默认分支 `main`）
+- **线上访问**：<https://biran820.github.io/arknights-tfg/>（GitHub Pages，来源 `main` 分支根目录 `/`，已强制 HTTPS）
+- **提交内容**：2080 个文件 / 138.0MB —— `index.html`、`assets/`（css / js / img，含 1730 张本地 WebP 立绘与头像）、`tools/`（数据构建与抓取脚本、`tools/curated/` 编辑数据）、`README.md`、`_headers`、`.nojekyll`、`.gitignore`、`.gitattributes`。
+- **排除项（已写入 `.gitignore`，仅本地保留）**：`.tmp-bg/`（281MB 背景生成临时目录）、`.workbuddy/`、`tools/.cache/`（158MB 上游抓取缓存）、`tools/source/`（12MB 原始 PNG）、`tools/__pycache__/`，以及未上线草稿 `sample-v0.6.html` / `sample-v0.8.html` 与仅其引用的 `assets/css/sample-v0.6.css` / `assets/css/sample-v0.8.css`。
+- **路径与入口**：`index.html` 内 26 处资源引用全部为相对路径（`assets/...` 或 `assets/...?v=0.32.0`），无 `/assets` 绝对路径，因此部署在项目子路径 `/arknights-tfg/` 下可直接运行；全站为 Hash 路由，不依赖服务端重写；`.nojekyll` 关闭 GitHub Pages 的 Jekyll 处理。
+- **缓存说明**：`_headers` 仅对 Netlify / Cloudflare Pages 生效，GitHub Pages 会忽略；GitHub Pages 沿用其 CDN 缓存策略（HTML 约 10 分钟，静态资源按 `?v=` 版本号区分），更新后若浏览器仍是旧样式，确认 `index.html` 的 `?v=` 版本号已提升即可。
+- **更新流程**：修改本地文件 → `git add -A` → `git commit -m "..."` → `git push origin main`；Pages 会自动重新构建（通常 30–60 秒）。
+- **部署后核对**：远端 `main` HEAD 与本地提交一致；线上入口 26 个引用资源全部返回 200；草稿文件（`sample-v0.6.html`、`assets/css/sample-v0.6.css`）返回 404；Pages 最新构建状态 `built`，对应提交 `6d2bc41`。
