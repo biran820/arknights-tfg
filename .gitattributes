@@ -1,0 +1,7 @@
+* text=auto
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ico binary
+README.md text eol=crlf

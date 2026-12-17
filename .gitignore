@@ -1,0 +1,22 @@
+# 工作缓存与抓取中间产物（不部署）
+.tmp-bg/
+.workbuddy/
+tools/.cache/
+tools/source/
+tools/__pycache__/
+__pycache__/
+
+# 历史对照示例页（未上线草稿，仅本地留档）
+sample-v0.6.html
+sample-v0.8.html
+assets/css/sample-v0.6.css
+assets/css/sample-v0.8.css
+
+# 系统与编辑器杂项
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.part
+*~
+~$*

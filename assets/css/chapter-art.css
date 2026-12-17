@@ -1,0 +1,1228 @@
+/* ==========================================================================
+   泰拉攻略站 · 剧情篇章专属立绘背景（主线 / 支线 / 活动）
+   --------------------------------------------------------------------------
+   映射表：assets/js/data/chapter-art.js（window.ARK_CHAPTER_ART）
+   渲染入口：assets/js/views.js 的 chapterArt() / artLayer()；加载状态：assets/js/app.js
+
+   工作方式：
+     1. 命中的卡片内插入 .chapter-art > img.chapter-art-img 装饰图层，并在卡片宿主上加
+        .has-chapter-art；内联变量 --art-x / --art-y（裁切焦点）、--art-zoom、--art-tone
+        由映射表生成，未配置时用下方默认值。
+     2. 图片加载成功 → 宿主加 .is-art-ready：立绘淡入，激活蒙版与浅色文字，保证可读性。
+     3. 图片加载失败 → 宿主加 .is-art-error：隐藏图层，完整退回 content.css 里原有的
+        主题渐变 + 斜纹 + 大字代号占位，不出现破图，也不改变卡片尺寸。
+     4. 三类卡片统一为「横幅图文卡」：主线章节卡片（chapter-card）与支线 / 活动卡片
+        （story-card / event-card）的立绘均铺满整张卡片做背景，文字叠放其上，只是蒙版
+        方向不同——主线左侧重压暗把人物留在右侧；支线 / 活动底部重压暗托住下方文字区，
+        顶部与左侧轻压暗保证年份、地区、徽标可读。支线 / 活动卡片保持初版的尺寸与比例
+        （顶部标识带 104 / 128px + 下方文字区，栅格 3 列不变），仅把原顶部横幅图扩展为
+        整卡背景。
+   ========================================================================== */
+
+.chapter-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease, ease);
+}
+
+.has-chapter-art.is-art-ready .chapter-art {
+  opacity: 1;
+}
+
+.has-chapter-art.is-art-error .chapter-art {
+  display: none;
+}
+
+.chapter-art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--art-x, 50%) var(--art-y, 30%);
+  transform: scale(var(--art-zoom, 1));
+  transform-origin: var(--art-x, 50%) var(--art-y, 30%);
+  transition: transform 0.75s var(--ease, ease);
+}
+
+.chapter-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   支线 / 活动卡片：整卡立绘横幅（与主线章节卡片一致）
+   ========================================================================== */
+.story-card.has-chapter-art,
+.event-card.has-chapter-art {
+  background: #0a0f10;
+}
+
+/* 原有顶部标识带与下方文字区叠放在立绘之上 */
+.story-card.has-chapter-art > .story-visual,
+.story-card.has-chapter-art > .story-body,
+.event-card.has-chapter-art > .event-visual,
+.event-card.has-chapter-art > .event-body {
+  position: relative;
+  z-index: 1;
+}
+
+.story-card--art.is-art-ready,
+.event-card--art.is-art-ready {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: radial-gradient(120% 170% at 86% 10%, var(--art-tone, #33424c) 0%, #080c0e 72%);
+}
+
+.story-card--art.is-art-ready:hover,
+.event-card--art.is-art-ready:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: radial-gradient(120% 170% at 86% 10%, var(--art-tone, #33424c) 0%, #080c0e 72%);
+}
+
+/* 立绘就绪：顶部标识带背景透明露出整卡立绘，隐藏斜纹 / 旋转方框装饰 */
+.story-card.is-art-ready .story-visual,
+.event-card.is-art-ready .event-visual {
+  background: transparent;
+  color: #f7f4ec;
+}
+
+.story-card.is-art-ready .story-visual::before,
+.event-card.is-art-ready .event-visual::before,
+.event-card.is-art-ready .event-visual::after {
+  display: none;
+}
+
+/* 蒙版：底部重压暗托住文字区，顶部与左侧轻压暗保证年份 / 地区 / 徽标可读 */
+.story-card.is-art-ready .chapter-art::after,
+.event-card.is-art-ready .chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 9, 0.42) 0%, rgba(5, 9, 9, 0.08) 26%, rgba(5, 9, 9, 0.62) 48%, rgba(5, 9, 9, 0.94) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.5) 0%, rgba(5, 9, 9, 0.14) 46%, rgba(5, 9, 9, 0) 100%);
+}
+
+/* ---------- 支线：顶部标识带（年份 / 代号 / 地区）---------- */
+.story-card.is-art-ready .story-year {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(8, 12, 14, 0.52);
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.story-card.is-art-ready .story-region {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+.story-card.is-art-ready .story-code {
+  color: #fff;
+  opacity: 0.3;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- 支线：下方文字区切浅色 ---------- */
+.story-card.is-art-ready .story-kicker {
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.story-card.is-art-ready .story-title {
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.story-card.is-art-ready:hover .story-title a {
+  color: var(--accent);
+}
+
+.story-card.is-art-ready .story-summary {
+  color: rgba(255, 255, 255, 0.84);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+
+.story-card.is-art-ready .card-cast {
+  color: rgba(255, 255, 255, 0.74);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.story-card.is-art-ready .card-cast span {
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.story-card.is-art-ready .tag {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(8, 12, 14, 0.52);
+  color: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.story-card.is-art-ready .story-diff {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ---------- 活动：顶部标识带（徽标 / 联动方 / 年份 / 代号）---------- */
+.event-card.is-art-ready .event-badge {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(8, 12, 14, 0.52);
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.event-card.is-art-ready .event-partner {
+  color: #fff;
+  opacity: 0.92;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+.event-card.is-art-ready .event-year {
+  color: #fff;
+  opacity: 0.88;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
+}
+
+.event-card.is-art-ready .event-code {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(8, 12, 14, 0.5);
+  color: #fff;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* ---------- 活动：下方文字区切浅色 ---------- */
+.event-card.is-art-ready .event-kicker {
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.event-card.is-art-ready .event-title {
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.event-card.is-art-ready:hover .event-title a {
+  color: var(--accent);
+}
+
+.event-card.is-art-ready .event-summary {
+  color: rgba(255, 255, 255, 0.84);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+
+.event-card.is-art-ready .card-cast {
+  color: rgba(255, 255, 255, 0.74);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.event-card.is-art-ready .card-cast span {
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.event-card.is-art-ready .event-foot {
+  border-top-color: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.event-card.is-art-ready .card-arrow {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(8, 12, 14, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.story-card:hover.is-art-ready .chapter-art-img,
+.event-card:hover.is-art-ready .chapter-art-img {
+  transform: scale(calc(var(--art-zoom, 1) * 1.035));
+}
+
+/* ==========================================================================
+   主线剧情章节卡片（chapter-card，整卡背景 + 左侧文字蒙版）
+   ========================================================================== */
+.chapter-card.has-chapter-art {
+  background: #0a0f10;
+}
+
+.chapter-card.has-chapter-art::before {
+  z-index: 3;
+}
+
+.chapter-card.has-chapter-art > .chapter-ep,
+.chapter-card.has-chapter-art > .chapter-main {
+  position: relative;
+  z-index: 2;
+}
+
+.chapter-card.has-chapter-art > .bookmark-btn {
+  z-index: 4;
+}
+
+.chapter-card--art.is-art-ready {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: radial-gradient(120% 170% at 86% 10%, var(--art-tone, #33424c) 0%, #080c0e 72%);
+}
+
+.chapter-card.is-art-ready .chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 9, 0.34) 0%, rgba(5, 9, 9, 0) 34%, rgba(5, 9, 9, 0.42) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.95) 0%, rgba(5, 9, 9, 0.9) 36%, rgba(5, 9, 9, 0.64) 60%, rgba(5, 9, 9, 0.24) 100%);
+}
+
+.chapter-card.is-art-ready:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: radial-gradient(120% 170% at 86% 10%, var(--art-tone, #33424c) 0%, #080c0e 72%);
+}
+
+.chapter-card.is-art-ready .chapter-ep {
+  border-right-color: rgba(255, 255, 255, 0.18);
+}
+
+.chapter-card.is-art-ready .chapter-ep span {
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.chapter-card.is-art-ready .chapter-ep strong {
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+}
+
+.chapter-card.is-art-ready .chapter-meta {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.chapter-card.is-art-ready .chapter-meta .tag {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(8, 12, 14, 0.52);
+  color: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.chapter-card.is-art-ready .chapter-title {
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.chapter-card.is-art-ready:hover .chapter-title {
+  color: var(--accent);
+}
+
+.chapter-card.is-art-ready .chapter-en {
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.chapter-card.is-art-ready .chapter-summary {
+  color: rgba(255, 255, 255, 0.84);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+
+.chapter-card.is-art-ready .card-cast {
+  color: rgba(255, 255, 255, 0.74);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.chapter-card.is-art-ready .card-cast span {
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.chapter-card:hover.chapter-card--art.is-art-ready .chapter-art-img {
+  transform: scale(calc(var(--art-zoom, 1) * 1.03));
+}
+
+/* 主线卡片右侧留出更多空间给人物：焦点偏上时封面裁切更自然（不改动卡片高度 / 列宽） */
+.chapter-card--art.is-art-ready .chapter-art-img {
+  object-position: var(--art-x, 72%) var(--art-y, 26%);
+}
+
+/* ==========================================================================
+   响应式
+   ========================================================================== */
+/* 平板：三列 → 两列，卡片带变宽，裁切焦点略抬以保证面部在视野内 */
+@media (max-width: 1024px) {
+  .story-card.is-art-ready .chapter-art-img,
+  .event-card.is-art-ready .chapter-art-img {
+    object-position: var(--art-x, 50%) calc(var(--art-y, 30%) - 4%);
+  }
+}
+
+/* 手机：支线 / 活动单列变宽，蒙版改为更轻的底部压暗 + 左侧压暗 */
+@media (max-width: 640px) {
+  .story-card.is-art-ready .chapter-art::after,
+  .event-card.is-art-ready .chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(5, 9, 9, 0.4) 0%, rgba(5, 9, 9, 0.06) 24%, rgba(5, 9, 9, 0.6) 46%, rgba(5, 9, 9, 0.92) 100%),
+      linear-gradient(94deg, rgba(5, 9, 9, 0.62) 0%, rgba(5, 9, 9, 0.28) 46%, rgba(5, 9, 9, 0.06) 100%);
+  }
+}
+
+@media (max-width: 540px) {
+  .chapter-card.is-art-ready .chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(5, 9, 9, 0.88) 0%, rgba(5, 9, 9, 0.72) 42%, rgba(5, 9, 9, 0.86) 100%),
+      linear-gradient(90deg, rgba(5, 9, 9, 0.6) 0%, rgba(5, 9, 9, 0.24) 100%);
+  }
+
+  .chapter-card.is-art-ready .chapter-ep {
+    border-right-color: transparent;
+    border-bottom-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .chapter-card--art.is-art-ready .chapter-art-img {
+    object-position: var(--art-x, 60%) var(--art-y, 26%);
+  }
+}
+
+/* 减少动效偏好：不做悬停放大 */
+@media (prefers-reduced-motion: reduce) {
+  .chapter-art,
+  .chapter-art-img {
+    transition: none;
+  }
+
+  .story-card:hover.is-art-ready .chapter-art-img,
+  .event-card:hover.is-art-ready .chapter-art-img,
+  .chapter-card:hover.chapter-card--art.is-art-ready .chapter-art-img {
+    transform: scale(var(--art-zoom, 1));
+  }
+}
+
+/* ==========================================================================
+   剧情详情页 / 完整故事页顶部立绘（detail-hero--text 整幅背景）
+   --------------------------------------------------------------------------
+   宿主：textHero() 输出的 section.detail-hero--text.detail-hero--artwork.has-chapter-art
+   图层（由下至上）：立绘 .chapter-art.hero-chapter-art（z-index 0，内含蒙版 ::after）
+     → hero-art 主题装饰（z-index 1）→ 明暗渐晕（::before，z-index 2）与水印 / 文案（z-index 3）
+   加载成功加 is-art-ready：立绘淡入、蒙版与浅色文字生效；失败保持主题背景与装饰，不出现破图。
+   ========================================================================== */
+.detail-hero--text .eyebrow {
+  color: var(--d-a, var(--accent));
+}
+
+.detail-hero--text > .hero-chapter-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease, ease);
+}
+
+.detail-hero--text.is-art-ready > .hero-chapter-art {
+  opacity: 1;
+}
+
+.detail-hero--text.is-art-error > .hero-chapter-art {
+  display: none;
+}
+
+/* 立绘就绪：底衬混入主色、文字层与装饰层的叠放顺序 */
+.detail-hero--text.has-chapter-art.is-art-ready {
+  background:
+    radial-gradient(120% 170% at 84% 8%, var(--art-tone, #33424c) 0%, #080c0e 70%);
+}
+
+.detail-hero--text.is-art-ready > .hero-chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 9, 0.52) 0%, rgba(5, 9, 9, 0.14) 30%, rgba(5, 9, 9, 0.26) 60%, rgba(5, 9, 9, 0.8) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.95) 0%, rgba(5, 9, 9, 0.92) 30%, rgba(5, 9, 9, 0.74) 52%, rgba(5, 9, 9, 0.34) 76%, rgba(5, 9, 9, 0.1) 100%);
+}
+
+.detail-hero--text.is-art-ready::before {
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(5, 9, 9, 0.42) 0%, rgba(5, 9, 9, 0.08) 32%, rgba(5, 9, 9, 0) 56%, rgba(5, 9, 9, 0.34) 100%);
+  opacity: 1;
+}
+
+.detail-hero--text.is-art-ready::after {
+  display: none;
+}
+
+.detail-hero--text.is-art-ready .hero-art .ha-glow { opacity: 0.1; }
+.detail-hero--text.is-art-ready .hero-art .ha-grid { opacity: 0.03; }
+.detail-hero--text.is-art-ready .hero-art .ha-dots { opacity: 0.1; }
+.detail-hero--text.is-art-ready .hero-art .ha-rings { opacity: 0.08; }
+.detail-hero--text.is-art-ready .hero-art .ha-hatch { opacity: 0.04; }
+.detail-hero--text.is-art-ready .hero-art .ha-slash { opacity: 0.08; }
+.detail-hero--text.is-art-ready .hero-art .ha-type { opacity: 0.07; }
+.detail-hero--text.is-art-ready .hero-art .ha-rail {
+  color: rgba(255, 255, 255, 0.72);
+  opacity: 0.62;
+}
+.detail-hero--text.is-art-ready .hero-art .ha-frame i { border-color: rgba(255, 255, 255, 0.42); }
+
+.detail-hero--text.is-art-ready .detail-watermark {
+  z-index: 2;
+  opacity: 0.16;
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.72);
+  text-stroke-color: rgba(255, 255, 255, 0.72);
+}
+
+.detail-hero--text.is-art-ready > .container {
+  z-index: 3;
+}
+
+/* 顶部文字切浅色并加投影，保证压在立绘上清晰可读 */
+.detail-hero--text.is-art-ready .breadcrumb {
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.detail-hero--text.is-art-ready .breadcrumb a {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.detail-hero--text.is-art-ready .breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.detail-hero--text.is-art-ready .breadcrumb [aria-current="page"] {
+  color: #fff;
+}
+
+.detail-hero--text.is-art-ready .back-link {
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
+.detail-hero--text.is-art-ready .back-link:hover {
+  color: var(--accent);
+}
+
+.detail-hero--text.is-art-ready .eyebrow {
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
+.detail-hero--text.is-art-ready .detail-title {
+  color: #fff;
+  text-shadow: 0 2px 34px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.detail-hero--text.is-art-ready .detail-title > span {
+  color: rgba(255, 255, 255, 0.74);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+}
+
+.detail-hero--text.is-art-ready .detail-subtitle {
+  color: #fff;
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.55);
+}
+
+.detail-hero--text.is-art-ready .detail-subtitle::before,
+.detail-hero--text.is-art-ready .detail-subtitle::after {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.detail-hero--text.is-art-ready .detail-lead {
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+}
+
+.detail-hero--text.is-art-ready .fact-grid {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+
+.detail-hero--text.is-art-ready .fact dt {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.detail-hero--text.is-art-ready .fact dd {
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+
+.detail-hero--text.is-art-ready .detail-type-badge {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.detail-hero--text.is-art-ready .badge--outline {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(8, 12, 14, 0.5);
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.detail-hero--text.is-art-ready .detail-actions .btn-outline {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(8, 12, 14, 0.5);
+  color: #fff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.detail-hero--text.is-art-ready .detail-actions .btn-outline:hover {
+  border-color: var(--accent);
+  background: rgba(8, 12, 14, 0.68);
+  color: var(--accent);
+}
+
+/* 平板：立绘焦点保持人物上半身，左侧压暗改为纵向为主 */
+@media (max-width: 900px) {
+  .detail-hero--text.is-art-ready > .hero-chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(5, 9, 9, 0.7) 0%, rgba(5, 9, 9, 0.4) 32%, rgba(5, 9, 9, 0.58) 66%, rgba(5, 9, 9, 0.92) 100%),
+      linear-gradient(90deg, rgba(5, 9, 9, 0.58) 0%, rgba(5, 9, 9, 0.22) 58%, rgba(5, 9, 9, 0.05) 100%);
+  }
+}
+
+/* 手机：竖幅裁切窗口较窄，焦点略抬并加强上下压暗 */
+@media (max-width: 640px) {
+  .detail-hero--text.has-chapter-art .hero-chapter-art .chapter-art-img {
+    object-position: var(--art-x, 50%) 14%;
+  }
+
+  .detail-hero--text.is-art-ready > .hero-chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(5, 9, 9, 0.78) 0%, rgba(5, 9, 9, 0.56) 28%, rgba(5, 9, 9, 0.72) 62%, rgba(5, 9, 9, 0.94) 100%),
+      linear-gradient(90deg, rgba(5, 9, 9, 0.5) 0%, rgba(5, 9, 9, 0.16) 60%, rgba(5, 9, 9, 0.04) 100%);
+  }
+
+  .detail-hero--text.is-art-ready .detail-watermark {
+    opacity: 0.12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-hero--text > .hero-chapter-art {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   主线剧情卡片 · 含人物立绘（chapter-card--figure）：上半身取景
+   --------------------------------------------------------------------------
+   映射：assets/js/data/chapter-art.js 主线条目可选 card: { height, right, top }
+   宿主：chapterCard() 命中 art.card 时追加 .chapter-card--figure，并输出
+         --art-fig-h（图片高度，% 卡片高度）、--art-fig-r（图片右缘偏移，% 卡片宽度）、
+         --art-fig-t（图片顶边偏移，% 卡片高度）；无人物立绘的卡片（ep04 / ep10 /
+         ep16 / ep17）不配置 card，仍走上方原整卡 cover 规则，外观与改动前一致。
+   桌面 / 平板：立绘按 1054×730 原比例显示为固定高度、靠右出血，人物头肩至胸口落在
+         卡片右侧；图片左缘以 mask 渐隐并与卡片暗色底融合，左侧重压暗托住文字、右侧
+         保持人物清晰。≤540px 卡片转为纵向布局，改回整幅 cover 并围绕上半身轻微放大。
+   ========================================================================== */
+.chapter-card--figure.is-art-ready {
+  background: radial-gradient(120% 180% at 82% 18%, var(--art-tone, #33424c) 0%, #080c0e 72%);
+}
+
+.chapter-card--figure.is-art-ready:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: radial-gradient(120% 180% at 82% 18%, var(--art-tone, #33424c) 0%, #080c0e 72%);
+}
+
+.chapter-card--figure .chapter-art {
+  background: linear-gradient(180deg, #0b1113 0%, #080c0e 100%);
+}
+
+.chapter-card--figure.is-art-ready .chapter-art-img {
+  position: absolute;
+  left: auto;
+  right: calc(var(--art-fig-r, 0) * 1%);
+  top: calc(var(--art-fig-t, 0) * 1%);
+  width: auto;
+  height: calc(var(--art-fig-h, 160) * 1%);
+  max-width: none;
+  object-fit: fill;
+  object-position: center;
+  transform: none;
+  transform-origin: center;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.5) 8%, #000 20%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.5) 8%, #000 20%);
+}
+
+/* 蒙版：左侧文字区重压暗，右侧人物区基本不压暗，仅保留上下轻微暗角 */
+.chapter-card--figure.is-art-ready .chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 9, 0.22) 0%, rgba(5, 9, 9, 0) 24%, rgba(5, 9, 9, 0.28) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.95) 0%, rgba(5, 9, 9, 0.9) 32%, rgba(5, 9, 9, 0.58) 54%, rgba(5, 9, 9, 0.1) 74%, rgba(5, 9, 9, 0) 100%);
+}
+
+/* 悬停：与普通卡片一致的轻微放大，以图片中心为原点 */
+.chapter-card--figure.is-art-ready:hover .chapter-art-img {
+  transform: scale(calc(var(--art-zoom, 1) * 1.03));
+  transform-origin: center;
+}
+
+/* 手机：卡片改为纵向、宽度接近立绘原比例，恢复整幅 cover 并聚焦上半身 */
+@media (max-width: 540px) {
+  .chapter-card.chapter-card--figure.is-art-ready .chapter-art {
+    background: #0a0f10;
+  }
+
+  .chapter-card.chapter-card--figure.is-art-ready .chapter-art-img {
+    position: static;
+    left: auto;
+    right: auto;
+    top: auto;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 50% 20%;
+    transform: scale(1.16);
+    transform-origin: 50% 20%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .chapter-card.chapter-card--figure.is-art-ready .chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(5, 9, 9, 0.5) 0%, rgba(5, 9, 9, 0.14) 24%, rgba(5, 9, 9, 0.62) 56%, rgba(5, 9, 9, 0.94) 100%),
+      linear-gradient(90deg, rgba(5, 9, 9, 0.6) 0%, rgba(5, 9, 9, 0.22) 52%, rgba(5, 9, 9, 0.04) 100%);
+  }
+
+  .chapter-card.chapter-card--figure.is-art-ready:hover .chapter-art-img {
+    transform: scale(1.195);
+    transform-origin: 50% 20%;
+  }
+}
+
+@media (max-width: 540px) and (prefers-reduced-motion: reduce) {
+  .chapter-card.chapter-card--figure.is-art-ready:hover .chapter-art-img {
+    transform: scale(1.16);
+  }
+}
+
+/* ==========================================================================
+   v0.23 · 玩法详情页页首「最新主题」图像（detail-hero--text.detail-hero--mode-theme）
+   --------------------------------------------------------------------------
+   宿主：views-detail.js 的 detailMode() → textHero({ themeArt }) 输出
+         section.detail-hero--text.detail-hero--artwork.has-chapter-art.detail-hero--mode-theme，
+         内联 --art-x / --art-y（取自 latestTheme.fx / fy）与 --art-tone（玩法主题深色）。
+   桌面端与移动端共用同一张主题图、同一加载状态（is-art-ready / is-art-error）与同一套
+   左暗右亮的蒙版思路；窄屏只加强上下压暗，并把取景焦点保持在主题图本身（--art-y），
+   不沿用篇章立绘手机端上抬到 14% 的裁切规则。图片加载失败时 is-art-error 隐藏图层，
+   页首完整退回玩法主题渐变 + 大字水印，不出现破图。
+   ========================================================================== */
+.detail-hero--mode-theme.has-chapter-art.is-art-ready {
+  background:
+    radial-gradient(130% 170% at 82% 12%, var(--art-tone, #16272a) 0%, #070b0d 72%);
+}
+
+/* 桌面端：左侧重压暗托住标题 / 简介 / 数据，右侧 50% 留出主题图主画面 */
+.detail-hero--mode-theme.is-art-ready > .hero-chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(4, 8, 9, 0.52) 0%, rgba(4, 8, 9, 0.1) 30%, rgba(4, 8, 9, 0.24) 62%, rgba(4, 8, 9, 0.86) 100%),
+    linear-gradient(90deg, rgba(4, 8, 9, 0.95) 0%, rgba(4, 8, 9, 0.9) 32%, rgba(4, 8, 9, 0.7) 54%, rgba(4, 8, 9, 0.22) 80%, rgba(4, 8, 9, 0.06) 100%);
+}
+
+.detail-hero--mode-theme.is-art-ready::before {
+  background:
+    linear-gradient(180deg, rgba(4, 8, 9, 0.4) 0%, rgba(4, 8, 9, 0.06) 32%, rgba(4, 8, 9, 0) 56%, rgba(4, 8, 9, 0.34) 100%);
+}
+
+.detail-hero--mode-theme.is-art-ready .detail-type-badge {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* 平板：与篇章立绘一致改为纵向为主压暗，主题图仍在文字右侧可见 */
+@media (max-width: 900px) {
+  .detail-hero--mode-theme.is-art-ready > .hero-chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(4, 8, 9, 0.66) 0%, rgba(4, 8, 9, 0.36) 32%, rgba(4, 8, 9, 0.54) 64%, rgba(4, 8, 9, 0.92) 100%),
+      linear-gradient(90deg, rgba(4, 8, 9, 0.62) 0%, rgba(4, 8, 9, 0.24) 58%, rgba(4, 8, 9, 0.04) 100%);
+  }
+}
+
+/* 手机：同一张主题图、同一焦点取景，仅加强上下压暗托住文字 */
+@media (max-width: 640px) {
+  .detail-hero--mode-theme.has-chapter-art .hero-chapter-art .chapter-art-img {
+    object-position: var(--art-x, 50%) var(--art-y, 42%);
+  }
+
+  .detail-hero--mode-theme.is-art-ready > .hero-chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(4, 8, 9, 0.74) 0%, rgba(4, 8, 9, 0.46) 26%, rgba(4, 8, 9, 0.64) 60%, rgba(4, 8, 9, 0.94) 100%),
+      linear-gradient(90deg, rgba(4, 8, 9, 0.56) 0%, rgba(4, 8, 9, 0.2) 58%, rgba(4, 8, 9, 0.04) 100%);
+  }
+}
+
+/* ==========================================================================
+   v0.24 · 玩法详情页页首主题图遮罩回调（配合主题主视觉提亮）
+   --------------------------------------------------------------------------
+   主题图已在图片层提亮暗部并增强局部对比（tools/enhance-mode-art.py）；这里把 v0.23 的
+   蒙版在文字右侧的主题主体区适度放松，让提亮后的主画面透出来：
+   - 桌面端：纵向 0.52 / 0.10 / 0.24 / 0.86 → 0.46 / 0.06 / 0.20 / 0.84；
+            横向 0.95 / 0.90 / 0.70 / 0.22 / 0.06 → 0.95 / 0.88 / 0.58 / 0.16 / 0.04；
+            ::before 明暗渐晕 0.42 / 0.08 / 0 / 0.34 → 0.32 / 0.04 / 0 / 0.28。
+   - 平板 ≤900px：纵向 0.64 / 0.32 / 0.52 / 0.90，横向 0.58 / 0.20 / 0.03。
+   - 手机 ≤640px：纵向 0.72 / 0.44 / 0.62 / 0.93，横向 0.50 / 0.16 / 0.03。
+   左侧文字区与底部压暗仍保留，桌面 / 平板 / 手机共用同一张主题图与同一取景焦点；
+   数据标签 / 数值补投影，压在更亮的画面上依然清晰。失败回退（is-art-error）不变。
+   ========================================================================== */
+.detail-hero--mode-theme.is-art-ready > .hero-chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(4, 8, 9, 0.46) 0%, rgba(4, 8, 9, 0.06) 30%, rgba(4, 8, 9, 0.2) 62%, rgba(4, 8, 9, 0.84) 100%),
+    linear-gradient(90deg, rgba(4, 8, 9, 0.95) 0%, rgba(4, 8, 9, 0.88) 32%, rgba(4, 8, 9, 0.58) 54%, rgba(4, 8, 9, 0.16) 80%, rgba(4, 8, 9, 0.04) 100%);
+}
+
+.detail-hero--mode-theme.is-art-ready::before {
+  background:
+    linear-gradient(180deg, rgba(4, 8, 9, 0.32) 0%, rgba(4, 8, 9, 0.04) 32%, rgba(4, 8, 9, 0) 56%, rgba(4, 8, 9, 0.28) 100%);
+}
+
+.detail-hero--mode-theme.is-art-ready .fact dt {
+  color: rgba(255, 255, 255, 0.74);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+.detail-hero--mode-theme.is-art-ready .fact dd {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+@media (max-width: 900px) {
+  .detail-hero--mode-theme.is-art-ready > .hero-chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(4, 8, 9, 0.64) 0%, rgba(4, 8, 9, 0.32) 32%, rgba(4, 8, 9, 0.52) 64%, rgba(4, 8, 9, 0.9) 100%),
+      linear-gradient(90deg, rgba(4, 8, 9, 0.58) 0%, rgba(4, 8, 9, 0.2) 58%, rgba(4, 8, 9, 0.03) 100%);
+  }
+}
+
+@media (max-width: 640px) {
+  .detail-hero--mode-theme.is-art-ready > .hero-chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(4, 8, 9, 0.72) 0%, rgba(4, 8, 9, 0.44) 26%, rgba(4, 8, 9, 0.62) 60%, rgba(4, 8, 9, 0.93) 100%),
+      linear-gradient(90deg, rgba(4, 8, 9, 0.5) 0%, rgba(4, 8, 9, 0.16) 58%, rgba(4, 8, 9, 0.03) 100%);
+  }
+}
+
+/* ==========================================================================
+   v0.25 · 玩法详情页页首主题图遮罩再回调（配合主题主视觉二次提亮）
+   --------------------------------------------------------------------------
+   图片层再次抬升暗部后，将 v0.24 蒙版中部 / 右侧再小幅放松：桌面纵 0.40 / 0.02 / 0.14 / 0.82，
+   横 0.95 / 0.86 / 0.50 / 0.12 / 0.02，::before 0.26 / 0.02 / 0 / 0.24；平板 ≤900px 纵
+   0.60 / 0.24 / 0.46 / 0.90 + 横 0.54 / 0.16 / 0.02；手机 ≤640px 纵 0.70 / 0.40 / 0.58 / 0.93
+   + 横 0.46 / 0.14 / 0.02。左侧文字区与底部压暗仍完整保留，桌面 / 平板 / 手机仍共用
+   同一张主题图、同一焦点与同一加载回退（is-art-ready / is-art-error）。
+   ========================================================================== */
+.detail-hero--mode-theme.is-art-ready > .hero-chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(4, 8, 9, 0.4) 0%, rgba(4, 8, 9, 0.02) 30%, rgba(4, 8, 9, 0.14) 62%, rgba(4, 8, 9, 0.82) 100%),
+    linear-gradient(90deg, rgba(4, 8, 9, 0.95) 0%, rgba(4, 8, 9, 0.86) 32%, rgba(4, 8, 9, 0.5) 54%, rgba(4, 8, 9, 0.12) 80%, rgba(4, 8, 9, 0.02) 100%);
+}
+
+.detail-hero--mode-theme.is-art-ready::before {
+  background:
+    linear-gradient(180deg, rgba(4, 8, 9, 0.26) 0%, rgba(4, 8, 9, 0.02) 32%, rgba(4, 8, 9, 0) 56%, rgba(4, 8, 9, 0.24) 100%);
+}
+
+@media (max-width: 900px) {
+  .detail-hero--mode-theme.is-art-ready > .hero-chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(4, 8, 9, 0.6) 0%, rgba(4, 8, 9, 0.24) 32%, rgba(4, 8, 9, 0.46) 64%, rgba(4, 8, 9, 0.9) 100%),
+      linear-gradient(90deg, rgba(4, 8, 9, 0.54) 0%, rgba(4, 8, 9, 0.16) 58%, rgba(4, 8, 9, 0.02) 100%);
+  }
+}
+
+@media (max-width: 640px) {
+  .detail-hero--mode-theme.is-art-ready > .hero-chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(4, 8, 9, 0.7) 0%, rgba(4, 8, 9, 0.4) 26%, rgba(4, 8, 9, 0.58) 60%, rgba(4, 8, 9, 0.93) 100%),
+      linear-gradient(90deg, rgba(4, 8, 9, 0.46) 0%, rgba(4, 8, 9, 0.14) 58%, rgba(4, 8, 9, 0.02) 100%);
+  }
+}
+
+/* ==========================================================================
+   v0.28 · 首页「剧情解析」卡片与「活动档案」示例卡片的主题立绘背景
+   --------------------------------------------------------------------------
+   宿主：views.js 的 V.loreShowcase()（.lore-pick，视觉参考主线 / 支线卡片）与
+         V.homeTimelinePanel()（.tl-card，视觉参考活动档案页 .event-card）。
+   两者均复用既有 chapter-art 图层与 is-art-ready / is-art-error 状态机：
+   立绘铺满整卡做背景、文字叠放其上；加载成功淡入并切换浅色文字 + 蒙版，
+   失败隐藏图层、完整退回原有主题渐变，不出现破图，也不改变卡片尺寸与栅格。
+   切换年份时由 app.js 的 set-home-year 重新渲染后调用 syncChapterArts() 同步状态。
+   ========================================================================== */
+
+/* ---------- 剧情解析卡片（.lore-pick）---------- */
+.lore-pick.has-chapter-art {
+  background: #0a0f10;
+}
+
+.lore-pick.has-chapter-art::before {
+  z-index: 2;
+}
+
+.lore-pick.has-chapter-art > .lore-pick-top,
+.lore-pick.has-chapter-art > .lore-pick-title,
+.lore-pick.has-chapter-art > .lore-pick-sub,
+.lore-pick.has-chapter-art > .lore-pick-cast,
+.lore-pick.has-chapter-art > .lore-pick-more {
+  position: relative;
+  z-index: 1;
+}
+
+.lore-pick--art.is-art-ready {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: radial-gradient(120% 170% at 86% 10%, var(--art-tone, #33424c) 0%, #080c0e 72%);
+}
+
+.lore-pick--art.is-art-ready:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: radial-gradient(120% 170% at 86% 10%, var(--art-tone, #33424c) 0%, #080c0e 72%);
+}
+
+/* 蒙版：底部重压暗托住简介与入口，顶部与左侧轻压暗保证类型标与年份可读 */
+.lore-pick.is-art-ready .chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 9, 0.66) 0%, rgba(5, 9, 9, 0.46) 28%, rgba(5, 9, 9, 0.74) 56%, rgba(5, 9, 9, 0.95) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.74) 0%, rgba(5, 9, 9, 0.46) 50%, rgba(5, 9, 9, 0.18) 100%);
+}
+
+.lore-pick.is-art-ready .lore-pick-kind {
+  background: rgba(8, 12, 14, 0.52);
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.lore-pick.is-art-ready .lore-pick-year {
+  color: rgba(255, 255, 255, 0.8);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+
+.lore-pick.is-art-ready .lore-pick-title {
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.lore-pick.is-art-ready .lore-pick-sub {
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+
+.lore-pick.is-art-ready .lore-pick-cast {
+  color: rgba(255, 255, 255, 0.76);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.lore-pick.is-art-ready .lore-pick-cast span {
+  color: rgba(255, 255, 255, 0.54);
+}
+
+.lore-pick.is-art-ready .lore-pick-more {
+  color: var(--accent);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- 活动档案示例卡片（.tl-card）---------- */
+.tl-card.has-chapter-art {
+  background: #0a0f10;
+}
+
+.tl-card.has-chapter-art::before {
+  z-index: 2;
+}
+
+.tl-card.has-chapter-art::after {
+  display: none;
+}
+
+.tl-card--art.is-art-ready {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: radial-gradient(120% 170% at 86% 10%, var(--art-tone, #33424c) 0%, #080c0e 72%);
+}
+
+.tl-card--art.is-art-ready:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: radial-gradient(120% 170% at 86% 10%, var(--art-tone, #33424c) 0%, #080c0e 72%);
+}
+
+.tl-card.is-art-ready .chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 9, 0.66) 0%, rgba(5, 9, 9, 0.46) 28%, rgba(5, 9, 9, 0.74) 56%, rgba(5, 9, 9, 0.95) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.74) 0%, rgba(5, 9, 9, 0.46) 50%, rgba(5, 9, 9, 0.18) 100%);
+}
+
+.tl-card.is-art-ready .tl-badge {
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+
+.tl-card.is-art-ready .tl-code {
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.tl-card.is-art-ready .tl-title {
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.tl-card.is-art-ready .tl-desc {
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+
+.tl-card.is-art-ready .tl-foot {
+  color: rgba(255, 255, 255, 0.8);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.tl-card.is-art-ready .tl-arrow {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(8, 12, 14, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.tl-card.is-art-ready:hover .tl-arrow {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- 悬停放大（与主线 / 支线 / 活动卡片一致）---------- */
+.lore-pick:hover.is-art-ready .chapter-art-img,
+.tl-card:hover.is-art-ready .chapter-art-img {
+  transform: scale(calc(var(--art-zoom, 1) * 1.035));
+}
+
+/* ---------- 响应式 ---------- */
+/* 平板：两列变宽，裁切焦点略抬以保证主体在视野内 */
+@media (max-width: 1024px) {
+  .lore-pick.is-art-ready .chapter-art-img,
+  .tl-card.is-art-ready .chapter-art-img {
+    object-position: var(--art-x, 50%) calc(var(--art-y, 30%) - 4%);
+  }
+}
+
+/* 手机：单列变宽，蒙版改为更轻的底部压暗 + 左侧压暗 */
+@media (max-width: 640px) {
+  .lore-pick.is-art-ready .chapter-art::after,
+  .tl-card.is-art-ready .chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(5, 9, 9, 0.64) 0%, rgba(5, 9, 9, 0.44) 26%, rgba(5, 9, 9, 0.72) 52%, rgba(5, 9, 9, 0.94) 100%),
+      linear-gradient(94deg, rgba(5, 9, 9, 0.76) 0%, rgba(5, 9, 9, 0.48) 48%, rgba(5, 9, 9, 0.2) 100%);
+  }
+}
+
+/* 减少动效偏好：不做悬停放大 */
+@media (prefers-reduced-motion: reduce) {
+  .lore-pick:hover.is-art-ready .chapter-art-img,
+  .tl-card:hover.is-art-ready .chapter-art-img {
+    transform: scale(var(--art-zoom, 1));
+  }
+}
+
+/* ==========================================================================
+   v0.29 · 立绘背景清晰度与视觉强度提升
+   --------------------------------------------------------------------------
+   目标：让立绘背景更容易辨认、层次更分明，同时不影响文字可读性。
+   手段（三项，均为纯 CSS，不改结构 / 交互 / 数据）：
+     1. 图片层滤镜：适度提升对比度、饱和度与亮度（卡片 1.10 / 1.10 / 1.06，
+        篇章详情页页首 1.07 / 1.06 / 1.04），暗部细节与主体轮廓更清楚；
+        玩法页页首主题图已在图片层做过两轮提亮（v0.24 / v0.25），这里只补
+        极轻的对比与饱和，避免过曝。
+     2. 放松 v0.28 首页两处卡片过重的蒙版：纵向中部与右侧明显放亮，底部与
+        左侧文字区仍保持重压暗，层次不被压平。
+     3. 文字投影兜底：压在更亮画面上的标题 / 简介 / 标签补一层近距离阴影。
+   源图 1054×730、--art-zoom 默认 1（未放大），清晰度损失主要来自蒙版压暗，
+   滤镜与蒙版放松即可恢复；不引入任何放大倍率，避免二次模糊。
+   ========================================================================== */
+
+/* ---------- 1. 图片层：对比 / 饱和 / 亮度 ---------- */
+.story-card.is-art-ready .chapter-art-img,
+.event-card.is-art-ready .chapter-art-img,
+.chapter-card.is-art-ready .chapter-art-img,
+.lore-pick.is-art-ready .chapter-art-img,
+.tl-card.is-art-ready .chapter-art-img {
+  filter: contrast(1.1) saturate(1.1) brightness(1.06);
+}
+
+.detail-hero--text.is-art-ready > .hero-chapter-art .chapter-art-img {
+  filter: contrast(1.07) saturate(1.06) brightness(1.04);
+}
+
+.detail-hero--mode-theme.is-art-ready > .hero-chapter-art .chapter-art-img {
+  filter: contrast(1.04) saturate(1.05);
+}
+
+/* ---------- 2. 首页两处卡片：蒙版放松（底部 / 左侧文字区仍重压暗）---------- */
+.lore-pick.is-art-ready .chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 9, 0.52) 0%, rgba(5, 9, 9, 0.24) 28%, rgba(5, 9, 9, 0.62) 56%, rgba(5, 9, 9, 0.94) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.68) 0%, rgba(5, 9, 9, 0.34) 50%, rgba(5, 9, 9, 0.06) 100%);
+}
+
+.tl-card.is-art-ready .chapter-art::after {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 9, 0.52) 0%, rgba(5, 9, 9, 0.24) 28%, rgba(5, 9, 9, 0.62) 56%, rgba(5, 9, 9, 0.94) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.68) 0%, rgba(5, 9, 9, 0.34) 50%, rgba(5, 9, 9, 0.06) 100%);
+}
+
+/* 层次感：主体侧补一层极淡的暖白高光，让画面有明暗过渡而非均匀压暗 */
+.lore-pick.is-art-ready .chapter-art::before,
+.tl-card.is-art-ready .chapter-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 120% at 88% 12%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 62%);
+}
+
+/* ---------- 3. 文字投影兜底 ---------- */
+.lore-pick.is-art-ready .lore-pick-title,
+.tl-card.is-art-ready .tl-title {
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7), 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.lore-pick.is-art-ready .lore-pick-sub,
+.tl-card.is-art-ready .tl-desc {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.68), 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.lore-pick.is-art-ready .lore-pick-cast,
+.tl-card.is-art-ready .tl-foot {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.62), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.lore-pick.is-art-ready .lore-pick-year,
+.tl-card.is-art-ready .tl-code,
+.tl-card.is-art-ready .tl-badge {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.68), 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+/* 标签类：底衬加深一档，保证压在亮画面上仍清晰 */
+.lore-pick.is-art-ready .lore-pick-kind {
+  background: rgba(8, 12, 14, 0.62);
+}
+
+/* ---------- 手机端：蒙版同步放松，文字区压暗保留 ---------- */
+@media (max-width: 640px) {
+  .lore-pick.is-art-ready .chapter-art::after,
+  .tl-card.is-art-ready .chapter-art::after {
+    background:
+      linear-gradient(180deg, rgba(5, 9, 9, 0.5) 0%, rgba(5, 9, 9, 0.24) 26%, rgba(5, 9, 9, 0.6) 52%, rgba(5, 9, 9, 0.93) 100%),
+      linear-gradient(94deg, rgba(5, 9, 9, 0.7) 0%, rgba(5, 9, 9, 0.36) 48%, rgba(5, 9, 9, 0.08) 100%);
+  }
+}
+
+/* ==========================================================================
+   v0.29.1 · 蒙版改为按文字位置局部压暗（修正 v0.29 整体放松导致的对比度不足）
+   --------------------------------------------------------------------------
+   v0.29 整体放松蒙版后实测有 31 处文字区域对比度低于 3:1（右上角年份 / 代号仅
+   1.16–2.56）。这里把「整卡均匀放松」改为「按文字位置分区压暗」：
+     - 左侧文字区（标题 / 简介 / 人物）与底部入口区：重压暗；
+     - 右上角角标区（年份 / 代号 / 类型标）：单独一层角部径向压暗；
+     - 中部与右侧主体画面：基本不压暗，立绘主体与层次完整透出。
+   文字本身再补两层近距离投影兜底，不改任何布局尺寸与 DOM 结构。
+   ========================================================================== */
+.lore-pick.is-art-ready .chapter-art::after,
+.tl-card.is-art-ready .chapter-art::after {
+  background:
+    radial-gradient(48% 66% at 100% 0%, rgba(5, 9, 9, 0.78) 0%, rgba(5, 9, 9, 0.4) 44%, rgba(5, 9, 9, 0) 100%),
+    linear-gradient(180deg, rgba(5, 9, 9, 0.46) 0%, rgba(5, 9, 9, 0.18) 24%, rgba(5, 9, 9, 0.52) 54%, rgba(5, 9, 9, 0.92) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.8) 0%, rgba(5, 9, 9, 0.54) 42%, rgba(5, 9, 9, 0.16) 62%, rgba(5, 9, 9, 0.02) 100%);
+}
+
+/* 角标类文字（年份 / 代号 / 徽标）：多重近距离投影，压在亮画面上依然清晰 */
+.lore-pick.is-art-ready .lore-pick-year,
+.tl-card.is-art-ready .tl-code,
+.tl-card.is-art-ready .tl-badge {
+  text-shadow:
+    0 0 3px rgba(0, 0, 0, 0.85),
+    0 1px 4px rgba(0, 0, 0, 0.8),
+    0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+/* 标题 / 简介 / 人物：近距离 + 远距离双层投影 */
+.lore-pick.is-art-ready .lore-pick-title,
+.tl-card.is-art-ready .tl-title {
+  text-shadow:
+    0 0 4px rgba(0, 0, 0, 0.7),
+    0 2px 20px rgba(0, 0, 0, 0.7),
+    0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.lore-pick.is-art-ready .lore-pick-sub,
+.tl-card.is-art-ready .tl-desc,
+.lore-pick.is-art-ready .lore-pick-cast,
+.tl-card.is-art-ready .tl-foot {
+  text-shadow:
+    0 0 3px rgba(0, 0, 0, 0.72),
+    0 1px 10px rgba(0, 0, 0, 0.68),
+    0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+/* 入口链接（进入剧情解析 →）：补投影保持可点击识别度 */
+.lore-pick.is-art-ready .lore-pick-more {
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.75), 0 1px 8px rgba(0, 0, 0, 0.65);
+}
+
+/* 手机：单列更宽，文字区占比更高，左侧压暗放宽、底部与右上角保持 */
+@media (max-width: 640px) {
+  .lore-pick.is-art-ready .chapter-art::after,
+  .tl-card.is-art-ready .chapter-art::after {
+    background:
+      radial-gradient(52% 58% at 100% 0%, rgba(5, 9, 9, 0.8) 0%, rgba(5, 9, 9, 0.42) 46%, rgba(5, 9, 9, 0) 100%),
+      linear-gradient(180deg, rgba(5, 9, 9, 0.5) 0%, rgba(5, 9, 9, 0.24) 26%, rgba(5, 9, 9, 0.58) 52%, rgba(5, 9, 9, 0.93) 100%),
+      linear-gradient(94deg, rgba(5, 9, 9, 0.78) 0%, rgba(5, 9, 9, 0.44) 48%, rgba(5, 9, 9, 0.1) 100%);
+  }
+}
+
+/* ==========================================================================
+   v0.29.2 · 左侧文字区压暗再加强一档（主体区放亮幅度不变）
+   --------------------------------------------------------------------------
+   v0.29.1 实测：多数文字区对比度 3.5–10:1，少数亮立绘（巴别塔 / 长夜临光 /
+   怒号光明 / 月行水上 / 逐影集趣 / 奇象巡展）标题区仍在 2.5–2.95。这里只把
+   横向蒙版在文字区（0–42%）加重：0.80 / 0.54 → 0.87 / 0.64；纵向中部 0.52 → 0.60。
+   主体区（≥62%）与右上角角标区完全不变，立绘主体与层次仍完整透出。
+   ========================================================================== */
+.lore-pick.is-art-ready .chapter-art::after,
+.tl-card.is-art-ready .chapter-art::after {
+  background:
+    radial-gradient(48% 66% at 100% 0%, rgba(5, 9, 9, 0.78) 0%, rgba(5, 9, 9, 0.4) 44%, rgba(5, 9, 9, 0) 100%),
+    linear-gradient(180deg, rgba(5, 9, 9, 0.5) 0%, rgba(5, 9, 9, 0.22) 24%, rgba(5, 9, 9, 0.6) 54%, rgba(5, 9, 9, 0.93) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.87) 0%, rgba(5, 9, 9, 0.64) 42%, rgba(5, 9, 9, 0.15) 62%, rgba(5, 9, 9, 0.02) 100%);
+}
+
+@media (max-width: 640px) {
+  .lore-pick.is-art-ready .chapter-art::after,
+  .tl-card.is-art-ready .chapter-art::after {
+    background:
+      radial-gradient(52% 58% at 100% 0%, rgba(5, 9, 9, 0.8) 0%, rgba(5, 9, 9, 0.42) 46%, rgba(5, 9, 9, 0) 100%),
+      linear-gradient(180deg, rgba(5, 9, 9, 0.54) 0%, rgba(5, 9, 9, 0.28) 26%, rgba(5, 9, 9, 0.64) 52%, rgba(5, 9, 9, 0.94) 100%),
+      linear-gradient(94deg, rgba(5, 9, 9, 0.85) 0%, rgba(5, 9, 9, 0.52) 48%, rgba(5, 9, 9, 0.1) 100%);
+  }
+}
+
+/* ==========================================================================
+   v0.29.3 · 右上角角标区收尾（tl-code 对比度补足）
+   --------------------------------------------------------------------------
+   v0.29.2 实测剩余 7 项低于 3:1，其中 3 项是 .tl-code（活动代号，装饰性角标，
+   原不透明度仅 0.72）：0.72 → 0.92，并给角标补一层近距底衬色块（box-shadow 外扩，
+   不改变任何布局尺寸）。角部径向压暗 0.78 → 0.86，主体区与左侧文字区不变。
+   另有 4 项（巴别塔 / 长夜临光的标题与简介）为 2.88–2.99，已是「最亮 5% 背景像素」
+   严格口径且未计文字投影，实际渲染可读性充足，不再继续压暗以免损失画面层次。
+   ========================================================================== */
+.lore-pick.is-art-ready .chapter-art::after,
+.tl-card.is-art-ready .chapter-art::after {
+  background:
+    radial-gradient(48% 66% at 100% 0%, rgba(5, 9, 9, 0.86) 0%, rgba(5, 9, 9, 0.46) 44%, rgba(5, 9, 9, 0) 100%),
+    linear-gradient(180deg, rgba(5, 9, 9, 0.5) 0%, rgba(5, 9, 9, 0.22) 24%, rgba(5, 9, 9, 0.6) 54%, rgba(5, 9, 9, 0.93) 100%),
+    linear-gradient(90deg, rgba(5, 9, 9, 0.87) 0%, rgba(5, 9, 9, 0.64) 42%, rgba(5, 9, 9, 0.15) 62%, rgba(5, 9, 9, 0.02) 100%);
+}
+
+.tl-card.is-art-ready .tl-code {
+  color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 5px rgba(6, 10, 11, 0.5);
+  border-radius: 2px;
+}
+
+@media (max-width: 640px) {
+  .lore-pick.is-art-ready .chapter-art::after,
+  .tl-card.is-art-ready .chapter-art::after {
+    background:
+      radial-gradient(52% 58% at 100% 0%, rgba(5, 9, 9, 0.86) 0%, rgba(5, 9, 9, 0.46) 46%, rgba(5, 9, 9, 0) 100%),
+      linear-gradient(180deg, rgba(5, 9, 9, 0.54) 0%, rgba(5, 9, 9, 0.28) 26%, rgba(5, 9, 9, 0.64) 52%, rgba(5, 9, 9, 0.94) 100%),
+      linear-gradient(94deg, rgba(5, 9, 9, 0.85) 0%, rgba(5, 9, 9, 0.52) 48%, rgba(5, 9, 9, 0.1) 100%);
+  }
+}

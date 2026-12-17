@@ -1,0 +1,114 @@
+{
+  "_meta": {
+    "updatedAt": "2026-12-17",
+    "basis": "各玩法历次开放记录以站内 records（官方活动表 + PRTS）为准，并用官方公告、PRTS Wiki 页面交叉核对至 2026-12-17。",
+    "visual": "卡片背景取各玩法最新一期活动的官方主视觉 / 主题图（PRTS 媒体文件），裁切为横幅 JPEG 存于 assets/img/mode-art/；配色由主视觉取色后人工校订为亮色强调 a / 深色底衬 b / 亮色上文字 ink / 辅助点缀 alt。",
+    "fallbackRule": "若最新一期没有独立主题视觉或无法确认，则 status 记为 fallback、label 改为「最近可确认」，并采用可确认的最近一期主题与配色；卡片上方会显示该标注。"
+  },
+  "themes": {
+    "is": {
+      "title": "沉沦者的黑流树海",
+      "kind": "主题",
+      "date": "2026-07-17",
+      "label": "最新主题",
+      "status": "latest",
+      "note": "集成战略第 7 个主题：2026-07-17 上线，内容拓展Ⅰ「旧日重燃」于 2026-10-16 追加；主视觉取自官方主题图。",
+      "source": "官方主题站 ak.hypergryph.com/is/blackflowofdrowningseekers / PRTS「沉沦者的黑流树海」",
+      "art": "assets/img/mode-art/is.jpg",
+      "fx": "50%",
+      "fy": "42%",
+      "palette": { "a": "#6FDCC6", "b": "#0E2426", "ink": "#04201D", "alt": "#C24B62" }
+    },
+    "stronghold": {
+      "title": "卫戍协议·规程 序列Ⅰ",
+      "kind": "赛季",
+      "date": "2026-11-08",
+      "label": "最新主题",
+      "status": "latest",
+      "note": "卫戍协议首个赛季化常驻赛季「规程·序列Ⅰ」：2026-11-08 开放（序列Ⅱ 计划于 2026-12-26 开放，尚未上线）。",
+      "source": "官方更新公告 / PRTS「卫戍协议·规程」",
+      "art": "assets/img/mode-art/stronghold.jpg",
+      "fx": "62%",
+      "fy": "34%",
+      "palette": { "a": "#E45B45", "b": "#2A1310", "ink": "#210805", "alt": "#C9B79F" }
+    },
+    "ra": {
+      "title": "重启锚点",
+      "kind": "主题",
+      "date": "2026-05-15",
+      "label": "最新主题",
+      "status": "latest",
+      "note": "生息演算第三个主题：2026-05-15 开放，以维多利亚东南边境的新基地建设为主线。",
+      "source": "官方主题站 ak.hypergryph.com/ra/relaunchanchor / PRTS「重启锚点」",
+      "art": "assets/img/mode-art/ra.jpg",
+      "fx": "50%",
+      "fy": "42%",
+      "palette": { "a": "#7AD9CE", "b": "#1B2429", "ink": "#061B1D", "alt": "#E8C25A" }
+    },
+    "cc": {
+      "title": "涤墨作战",
+      "kind": "赛季",
+      "date": "2026-06-26",
+      "label": "最新主题",
+      "status": "latest",
+      "note": "危机合约作战赛季 #5：2026-06-26 至 07-10 开放，主测试地为大炎「墨染书阁」，水墨书阁为主视觉母题。",
+      "source": "官方公告「危机合约#5赛季 涤墨作战」 / PRTS「危机合约/涤墨作战」",
+      "art": "assets/img/mode-art/cc.jpg",
+      "fx": "68%",
+      "fy": "42%",
+      "palette": { "a": "#E3DACB", "b": "#15120F", "ink": "#14110E", "alt": "#C4663C" }
+    },
+    "sss": {
+      "title": "追溯安保派驻",
+      "kind": "派驻周期",
+      "date": "2026-12-16",
+      "label": "最近可确认",
+      "status": "fallback",
+      "note": "最新派驻周期「#13 追溯 / 追溯安保派驻」于 2026-12-16 04:00 开启，官方未发布独立主题主视觉；采用可确认的最近一期周期主题与其通用主视觉配色标注。",
+      "source": "官方 12 月 09 日更新公告 / PRTS「保全派驻」 / PRTS:Gameinfo",
+      "art": "assets/img/mode-art/sss.jpg",
+      "fx": "50%",
+      "fy": "55%",
+      "palette": { "a": "#B9C2C8", "b": "#191B1D", "ink": "#101214", "alt": "#93AEFF" }
+    },
+    "coop": {
+      "title": "促融共竞 #2",
+      "kind": "联机赛季",
+      "date": "2025-10-21",
+      "label": "最新主题",
+      "status": "latest",
+      "note": "最新一期联机赛季：2025-10-21 至 11-11 开放（同期有「共竞目标」）；截至 2026-12-17 未开放 #3。",
+      "source": "官方活动公告 / PRTS「促融共竞」「罗德岛促融共竞」",
+      "art": "assets/img/mode-art/coop.jpg",
+      "fx": "68%",
+      "fy": "40%",
+      "palette": { "a": "#E8525B", "b": "#1F2429", "ink": "#210609", "alt": "#59C3E6" }
+    },
+    "bossrush": {
+      "title": "引航者试炼 #6",
+      "kind": "第 6 期",
+      "date": "2025-12-26",
+      "label": "最新主题",
+      "status": "latest",
+      "note": "最新一期首领连战：2025-12-26 至 2026-01-09 开放，四关首领来自集成战略与生息演算；截至 2026-12-17 未开放 #7。",
+      "source": "官方公告「#06 引航者试炼」 / PRTS「引航者试炼/06」",
+      "art": "assets/img/mode-art/bossrush.jpg",
+      "fx": "74%",
+      "fy": "28%",
+      "palette": { "a": "#F0E23C", "b": "#2C2117", "ink": "#1D1706", "alt": "#C98B3E" }
+    },
+    "vecbreak": {
+      "title": "矢量突破 #3 拟生态",
+      "kind": "第 3 期",
+      "date": "2026-09-29",
+      "label": "最新主题",
+      "status": "latest",
+      "note": "矢量突破第 3 期「拟生态」：2026-09-29 至 10-20 开放，训练官为精英干员 Touch。",
+      "source": "官方公告「矢量突破#3 拟生态」 / PRTS「矢量突破/03」",
+      "art": "assets/img/mode-art/vecbreak.jpg",
+      "fx": "72%",
+      "fy": "30%",
+      "palette": { "a": "#56C9C4", "b": "#1B2430", "ink": "#04181B", "alt": "#B49BFF" }
+    }
+  }
+}

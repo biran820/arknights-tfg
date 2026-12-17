@@ -1,0 +1,553 @@
+/* ==========================================================================
+   泰拉攻略站 · 主题背景（v0.4）
+   主线 / 支线 / 活动的 hero 艺术图层与阅读页氛围背景。
+   灵感来自《明日方舟》各期活动 PV 与平面设计：警示斜纹、斜切色块、同心环、
+   网点、大字轮廓、侧栏竖排索引字、定位角标。全部由 CSS 渐变绘制，无外链图片，
+   随主题变量（--d-a / --d-b / --d-ink）切换配色，确保文字可读性与加载稳定。
+   ========================================================================== */
+
+/* ---------- 主题页氛围 ---------- */
+.art-page {
+  position: relative;
+  overflow: hidden;
+}
+
+.art-page > .detail-body {
+  position: relative;
+}
+
+.art-page > .detail-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -6%;
+  width: 52%;
+  height: 560px;
+  background: radial-gradient(closest-side, var(--d-a, var(--accent)), transparent 74%);
+  opacity: 0.06;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.art-page > .detail-body > .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- hero 艺术图层 ---------- */
+.detail-hero--art {
+  isolation: isolate;
+}
+
+.detail-hero--art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(90deg, rgba(6, 10, 9, 0.9) 0%, rgba(6, 10, 9, 0.66) 36%, rgba(6, 10, 9, 0.16) 72%, rgba(6, 10, 9, 0) 100%),
+    linear-gradient(180deg, rgba(6, 10, 9, 0.25) 0%, transparent 30%, rgba(6, 10, 9, 0.35) 100%);
+  opacity: 1;
+  pointer-events: none;
+}
+
+.detail-hero--art::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 46%;
+  height: 100%;
+  background: repeating-linear-gradient(118deg, transparent 0 26px, rgba(255, 255, 255, 0.03) 26px 27px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000);
+  mask-image: linear-gradient(90deg, transparent, #000);
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-art > span {
+  position: absolute;
+  display: block;
+}
+
+.hero-art .ha-glow {
+  right: -6%;
+  top: -32%;
+  width: 62%;
+  height: 170%;
+  background: radial-gradient(closest-side, var(--d-a, var(--accent)), transparent 72%);
+  opacity: 0.27;
+}
+
+.hero-art .ha-grid {
+  inset: 0 0 0 44%;
+  background-image:
+    linear-gradient(var(--d-a, var(--accent)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--d-a, var(--accent)) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: 0.055;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%);
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+}
+
+.hero-art .ha-dots {
+  right: 0;
+  bottom: 0;
+  width: 54%;
+  height: 100%;
+  background-image: radial-gradient(var(--d-a, var(--accent)) 1.25px, transparent 1.4px);
+  background-size: 14px 14px;
+  opacity: 0.2;
+  -webkit-mask-image: linear-gradient(110deg, transparent 10%, #000 75%);
+  mask-image: linear-gradient(110deg, transparent 10%, #000 75%);
+}
+
+.hero-art .ha-rings {
+  right: 3%;
+  top: 50%;
+  width: 440px;
+  height: 440px;
+  margin-top: -220px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, transparent 0 44px, var(--d-a, var(--accent)) 44px 45px);
+  opacity: 0.15;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 80%);
+  mask-image: radial-gradient(closest-side, #000 30%, transparent 80%);
+}
+
+.hero-art .ha-hatch {
+  right: 0;
+  top: 0;
+  width: 48%;
+  height: 100%;
+  background: repeating-linear-gradient(115deg, transparent 0 18px, var(--d-a, var(--accent)) 18px 19px);
+  opacity: 0.09;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 65%);
+  mask-image: linear-gradient(90deg, transparent, #000 65%);
+}
+
+.hero-art .ha-slash {
+  right: 11%;
+  top: -14%;
+  width: 150px;
+  height: 128%;
+  background: linear-gradient(180deg, transparent 0%, var(--d-a, var(--accent)) 28%, var(--d-b, #222) 74%, transparent 100%);
+  opacity: 0.16;
+  transform: skewX(-22deg);
+}
+
+.hero-art .ha-type {
+  right: 3%;
+  top: 9%;
+  max-width: 46%;
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(42px, 4.8vw, 82px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-align: right;
+  text-transform: uppercase;
+  -webkit-text-stroke: 1.4px var(--d-a, var(--accent));
+  text-stroke: 1.4px var(--d-a, var(--accent));
+  opacity: 0.16;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.hero-art .ha-rail {
+  right: 16px;
+  top: 104px;
+  max-height: 62%;
+  color: var(--d-a, var(--accent));
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  line-height: 1;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  opacity: 0.5;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.hero-art .ha-frame {
+  inset: 20px 22px;
+  border: 1px solid transparent;
+}
+
+.hero-art .ha-frame i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--d-a, var(--accent));
+  opacity: 0.5;
+}
+
+.hero-art .ha-frame i:first-child {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.hero-art .ha-frame i:last-child {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.detail-hero--art .detail-watermark {
+  z-index: 1;
+  opacity: 0.24;
+}
+
+.detail-hero--art .detail-hero-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.detail-hero--art .detail-title {
+  text-shadow: 0 2px 28px rgba(0, 0, 0, 0.4);
+}
+
+.detail-hero--art .detail-lead {
+  color: var(--text-soft);
+}
+
+/* ---------- 母题：主线 hazard（警示斜纹 + 竖向色带） ---------- */
+.hero-art[data-motif="hazard"] .ha-slash {
+  right: 13%;
+  top: -12%;
+  width: 42px;
+  height: 126%;
+  background: repeating-linear-gradient(180deg, var(--d-a, var(--accent)) 0 12px, transparent 12px 30px);
+  opacity: 0.32;
+  transform: skewX(-16deg);
+}
+
+.hero-art[data-motif="hazard"] .ha-hatch {
+  background: repeating-linear-gradient(135deg, transparent 0 20px, var(--d-a, var(--accent)) 20px 23px);
+  opacity: 0.1;
+}
+
+.hero-art[data-motif="hazard"] .ha-rings {
+  opacity: 0.11;
+}
+
+/* ---------- 母题：支线 rings（同心环 + 细斜带） ---------- */
+.hero-art[data-motif="rings"] .ha-rings {
+  opacity: 0.2;
+}
+
+.hero-art[data-motif="rings"] .ha-slash {
+  right: 22%;
+  width: 86px;
+  background: linear-gradient(180deg, transparent, var(--d-a, var(--accent)) 35%, transparent 86%);
+  opacity: 0.13;
+  transform: skewX(-26deg);
+}
+
+/* ---------- 母题：活动 split（斜切双色大色块，联动 / SideStory 联动） ---------- */
+.hero-art[data-motif="split"] .ha-slash {
+  right: 0;
+  top: -22%;
+  width: 42%;
+  height: 146%;
+  background: linear-gradient(180deg, transparent 0%, var(--d-a, var(--accent)) 24%, var(--d-b, #222) 76%, transparent 100%);
+  opacity: 0.2;
+  transform: skewX(-18deg);
+}
+
+.hero-art[data-motif="split"] .ha-rings {
+  display: none;
+}
+
+.hero-art[data-motif="split"] .ha-slash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(118deg, transparent 0 22px, rgba(0, 0, 0, 0.22) 22px 24px);
+}
+
+/* ---------- 母题：活动 dots（星点 / 灯火，故事集） ---------- */
+.hero-art[data-motif="dots"] .ha-dots {
+  width: 68%;
+  background-image:
+    radial-gradient(var(--d-a, var(--accent)) 1.6px, transparent 1.8px),
+    radial-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1.2px);
+  background-size: 18px 18px, 46px 46px;
+  background-position: 0 0, 12px 8px;
+  opacity: 0.26;
+}
+
+.hero-art[data-motif="dots"] .ha-rings {
+  display: none;
+}
+
+.hero-art[data-motif="dots"] .ha-slash {
+  right: 18%;
+  width: 44px;
+  opacity: 0.1;
+  transform: skewX(-14deg);
+}
+
+/* ---------- 母题：活动 chevron（棱角折线，特别行动） ---------- */
+.hero-art[data-motif="chevron"] .ha-hatch {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 24px, var(--d-a, var(--accent)) 24px 26px),
+    repeating-linear-gradient(45deg, transparent 0 24px, var(--d-a, var(--accent)) 24px 26px);
+  opacity: 0.085;
+}
+
+.hero-art[data-motif="chevron"] .ha-rings {
+  display: none;
+}
+
+.hero-art[data-motif="chevron"] .ha-slash {
+  right: 17%;
+  width: 70px;
+  background: linear-gradient(180deg, transparent, var(--d-a, var(--accent)) 40%, transparent 88%);
+  opacity: 0.22;
+  transform: skewX(28deg);
+}
+
+/* ---------- 三端统一：主题化入口卡 / 目录 / 章节 / 对话高亮 ---------- */
+.art-page .story-entry {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015) 58%);
+}
+
+.art-page .story-entry::after {
+  border-color: var(--d-a, var(--accent));
+  opacity: 0.22;
+}
+
+.art-page a.story-entry:hover {
+  border-color: var(--d-a, var(--accent));
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 58%);
+}
+
+.art-page .story-entry-go {
+  border-color: var(--d-a, var(--accent));
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--d-a, var(--accent));
+}
+
+.art-page a.story-entry:hover .story-entry-go {
+  background: var(--d-a, var(--accent));
+  border-color: var(--d-a, var(--accent));
+  color: var(--d-ink, var(--accent-ink));
+}
+
+.art-page .story-entry--empty {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.art-page.fs-page .fs-toc-item:hover {
+  border-color: var(--d-a, var(--accent));
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--d-a, var(--accent));
+}
+
+.art-page.fs-page .fs-toc-name small,
+.art-page.fs-page .fs-seg-label {
+  color: var(--d-a, var(--accent));
+}
+
+.art-page.fs-page .fs-ch-no {
+  border-color: var(--d-a, var(--accent));
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--d-a, var(--accent));
+}
+
+.art-page.fs-page .fs-ch-code {
+  border-color: var(--d-a, var(--accent));
+  color: var(--d-a, var(--accent));
+}
+
+.art-page.fs-page .fs-speaker {
+  color: var(--d-a, var(--accent));
+}
+
+.art-page.fs-page a.fs-speaker {
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+}
+
+.art-page.fs-page a.fs-speaker:hover {
+  color: #fff;
+  text-decoration-color: currentColor;
+}
+
+.art-page.fs-page .fs-toc-title {
+  color: var(--d-a, var(--accent));
+}
+
+.art-page .detail-type-badge {
+  background: var(--d-a, var(--accent));
+  color: var(--d-ink, var(--accent-ink));
+}
+
+/* ---------- 按需加载占位 ---------- */
+.story-loading {
+  padding: 92px 0 120px;
+  min-height: 48vh;
+}
+
+.story-loading .eyebrow {
+  color: var(--d-a, var(--accent));
+}
+
+.story-loading h1 {
+  margin: 12px 0 0;
+  color: var(--bone);
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.4vw, 56px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.story-loading-text {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.story-loading-bar {
+  position: relative;
+  display: inline-block;
+  width: 132px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+
+.story-loading-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  background: var(--d-a, var(--accent));
+  animation: fsLoadBar 1.05s var(--ease) infinite;
+}
+
+@keyframes fsLoadBar {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(260%); }
+}
+
+.fs-empty--error .fs-empty-mark {
+  border-color: rgba(255, 121, 101, 0.45);
+  color: var(--danger);
+}
+
+/* ---------- 响应式：小屏收束装饰，保证可读性 ---------- */
+@media (max-width: 900px) {
+  .hero-art .ha-type {
+    max-width: 54%;
+    font-size: clamp(34px, 7vw, 56px);
+    top: 7%;
+  }
+
+  .hero-art .ha-rail {
+    display: none;
+  }
+
+  .hero-art .ha-rings {
+    right: -12%;
+    width: 320px;
+    height: 320px;
+    margin-top: -160px;
+  }
+
+  .hero-art .ha-slash {
+    right: 6%;
+    width: 96px;
+    opacity: 0.14;
+  }
+
+  .hero-art[data-motif="split"] .ha-slash {
+    width: 40%;
+  }
+
+  .hero-art[data-motif="hazard"] .ha-slash {
+    width: 30px;
+    right: 8%;
+  }
+
+  .detail-hero--art::before {
+    background:
+      linear-gradient(90deg, rgba(6, 10, 9, 0.92) 0%, rgba(6, 10, 9, 0.74) 48%, rgba(6, 10, 9, 0.32) 100%),
+      linear-gradient(180deg, rgba(6, 10, 9, 0.2) 0%, transparent 34%, rgba(6, 10, 9, 0.34) 100%);
+  }
+
+  .detail-hero--art .detail-watermark {
+    opacity: 0.2;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-art .ha-type {
+    display: none;
+  }
+
+  .hero-art .ha-dots {
+    width: 70%;
+    opacity: 0.16;
+  }
+
+  .hero-art .ha-frame {
+    inset: 12px 14px;
+  }
+
+  .hero-art .ha-rings {
+    right: -28%;
+    top: 42%;
+    width: 260px;
+    height: 260px;
+    margin-top: -130px;
+    opacity: 0.12;
+  }
+
+  .detail-hero--art::before {
+    background: linear-gradient(180deg, rgba(6, 10, 9, 0.86) 0%, rgba(6, 10, 9, 0.66) 62%, rgba(6, 10, 9, 0.82) 100%);
+  }
+
+  .art-page > .detail-body::before {
+    height: 360px;
+    width: 80%;
+    opacity: 0.05;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-loading-bar::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.55;
+  }
+}

@@ -1,0 +1,19 @@
+# 可选：适用于 Netlify / Cloudflare Pages 等支持自定义响应头的静态托管平台（GitHub Pages 会忽略本文件）。
+# 本地立绘文件名与内容一一对应、不会原地改写，可长期强缓存；带 ?v= 版本号的 CSS / JS 仍按常规协商缓存。
+/assets/img/portraits/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/img/entry-art/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/img/chapter-art/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/img/mode-art/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/css/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/assets/js/*
+  Cache-Control: public, max-age=3600, must-revalidate

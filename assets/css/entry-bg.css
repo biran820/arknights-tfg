@@ -1,0 +1,157 @@
+/* ==========================================================================
+   泰拉攻略站 · 首页展示框主题立绘 & 资料分区五卡背景轮播（v0.31）
+   --------------------------------------------------------------------------
+   ① 首页右侧展示框（#hero-feature .terminal-feature）：
+      每个最新一期展示项在原有 CSS 主题纹样之下叠加对应内容的主视觉立绘
+      （主线 / 支线 / 联动取 chapter-art，集成战略 / 卫戍协议取 mode-art），
+      由左至右渐隐并保留主题压暗蒙版，文字始终位于最上层。
+   ② 资料分区五张入口卡片（.entry-card）：
+      卡片底层新增 .entry-bg 立绘轮播层（每卡 5–10 张，由 app.js 定时切换），
+      相邻幻灯片以 1.15s 透明度 + 缓慢缩放交叉淡入；卡片原有底色、圆角、
+      尺寸、内边距与文字排版均不变，各卡按自身底色叠加对应压暗 / 提色蒙版，
+      干员档案（亮黄）与主线剧情（米白）采用灰阶去色 + 高覆盖蒙版保住深色文字对比，
+      深色三卡采用深色蒙版保证浅色文字对比。
+   ========================================================================== */
+
+/* ---------- ① 首页展示框主题立绘 ---------- */
+.tf-bg-art {
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.tf-bg-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.62;
+  filter: saturate(1.06) contrast(1.05) brightness(0.96);
+  transform: scale(1.03);
+  animation: tfArtIn 0.9s ease both;
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, rgba(0, 0, 0, 0.42) 40%, #000 80%);
+  mask-image: linear-gradient(90deg, transparent 4%, rgba(0, 0, 0, 0.42) 40%, #000 80%);
+}
+
+.tf-backdrop--art::after {
+  background:
+    linear-gradient(90deg, rgba(9, 12, 11, 0.95) 0%, rgba(9, 12, 11, 0.86) 42%, rgba(9, 12, 11, 0.58) 72%, rgba(9, 12, 11, 0.36) 100%),
+    linear-gradient(180deg, rgba(9, 12, 11, 0.32) 0%, rgba(9, 12, 11, 0) 42%, rgba(9, 12, 11, 0.44) 100%);
+}
+
+@keyframes tfArtIn {
+  from { opacity: 0; transform: scale(1.06); }
+  to { opacity: 0.62; transform: scale(1.03); }
+}
+
+/* ---------- ② 资料分区五卡背景轮播 ---------- */
+.entry-card {
+  isolation: isolate;
+}
+
+.entry-card::before,
+.entry-card::after {
+  z-index: 1;
+}
+
+.entry-top,
+.entry-main,
+.entry-foot {
+  position: relative;
+  z-index: 2;
+}
+
+.entry-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.entry-bg-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.07);
+  transition: opacity 1.15s ease, transform 6.8s ease-out;
+  will-change: opacity, transform;
+}
+
+.entry-bg-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.entry-bg-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--art-x, 50%) var(--art-y, 30%);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 各卡片蒙版：深色三卡压暗，亮色两卡去色提底 */
+.entry-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 10, 9, 0.94) 0%, rgba(7, 10, 9, 0.84) 42%, rgba(7, 10, 9, 0.95) 100%);
+}
+
+.entry-card--line .entry-bg::after {
+  background:
+    linear-gradient(180deg, rgba(20, 12, 10, 0.94) 0%, rgba(24, 13, 10, 0.84) 42%, rgba(14, 8, 8, 0.95) 100%);
+}
+
+/* 深色三卡的正文与页脚标签略微提亮，抵消背景图带来的对比度波动 */
+.entry-card:not(.entry-card--accent):not(.entry-card--paper) .entry-desc {
+  color: #c4ccc1;
+}
+
+.entry-card:not(.entry-card--accent):not(.entry-card--paper) .entry-tags {
+  color: #97a399;
+}
+
+.entry-card--paper .entry-bg-slide img {
+  filter: grayscale(1) contrast(1.08) brightness(1.04);
+}
+
+.entry-card--paper .entry-bg::after {
+  background: linear-gradient(160deg, rgba(243, 239, 226, 0.94) 0%, rgba(243, 239, 226, 0.86) 46%, rgba(243, 239, 226, 0.93) 100%);
+}
+
+.entry-card--accent .entry-bg-slide img {
+  filter: grayscale(1) contrast(1.12) brightness(1.04);
+}
+
+.entry-card--accent .entry-bg::after {
+  background: linear-gradient(160deg, rgba(242, 227, 59, 0.9) 0%, rgba(242, 227, 59, 0.8) 46%, rgba(242, 227, 59, 0.89) 100%);
+}
+
+/* 亮色两卡的英文副题与页脚标签略提一档不透明度，抵消立绘层带来的对比度波动 */
+.entry-card--accent .entry-en,
+.entry-card--paper .entry-en {
+  opacity: 0.72;
+}
+
+.entry-card--accent .entry-tags,
+.entry-card--paper .entry-tags {
+  color: rgba(16, 19, 16, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-bg-slide {
+    transition: none;
+    transform: none;
+  }
+
+  .tf-bg-art img {
+    animation: none;
+  }
+}

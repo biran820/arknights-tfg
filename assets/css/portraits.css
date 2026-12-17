@@ -1,0 +1,665 @@
+/* ==========================================================================
+   泰拉攻略站 · 干员立绘与头像（v0.7 分栏详情版 / 封面焦点取景）
+   · 图片来自 window.ARK_PORTRAITS：
+       a1 精英一 / 默认全身立绘（960px 高清缩略，原图不足 960px 时取原图；档案列表固定展示）
+       a2 精英二全身立绘（960px 缩略，干员详情页固定展示）
+       e1 / e2 精英一 / 精英二头像（180×180，人物卡 / 关系卡小头像固定用 e1）
+     单立绘干员两处共用同一张；已取消精英一 / 精英二随机切换。
+   · v0.6：
+       ① 档案卡片图像区与文字区恢复 1 : 1，立绘以 2.65× 放大取景「胸口以上」：
+          横向以目标区中线精确居中，纵向 265% 高度自顶部取景，取景窗口中点正好落在
+          目标区垂直中点（1 / 2.65 可见段 × 2.65 = 0.5），不产生左右或上下偏移；
+       ② 详情页精英二立绘放入 860px 目标区并水平 / 垂直双向居中（含包围盒与图像框），
+          背后叠加主题光晕，上方覆盖斜纹、主题薄雾与暗角遮罩，底部渐隐融入正文背景。
+   · 所有立绘等比缩放（contain），不拉伸；加载失败时隐藏图片，自动回退到主题渐变与字形。
+   · v0.18：干员档案封面改为全量「面部焦点居中」统一规则——441 位干员全部由
+     assets/js/data/bust-focus.js 注入 --bust-k / --bust-fx / --bust-fy
+     （K 为竖向放大倍率，FX/FY 为原图焦点比例，焦点取面部中线偏下、约头胸连线处）。
+     立绘为透明底 PNG，放大后焦点精确对齐图像区正中心，视觉居中不受卡片宽度 / 断点影响。
+   · v0.19：干员详情页精英二立绘新增点击放大查看——.op-art-trigger 透明热区覆盖立绘
+     （键盘可聚焦，右下角「点击放大」提示），点击后由 .art-lightbox 全屏浮层展示完整立绘；
+     原 6.5 : 3.5 分栏、立绘取景与页面交互不变，仅让详情页空白热区透传点击到立绘热区。
+   ========================================================================== */
+
+.avatar-img {
+  display: block;
+  opacity: 1;
+}
+
+.avatar-img.is-broken,
+.avatar-broken .avatar-img {
+  display: none !important;
+}
+
+/* ---------- 干员档案卡片：精英一立绘 · 胸口以上特写（图像 1 : 文字 1） ---------- */
+.op-visual--art .op-photo {
+  position: absolute;
+  top: 50%;
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  z-index: 2;
+  width: auto;
+  height: calc(var(--bust-k, 2.65) * 100%);
+  max-width: none;
+  max-height: none;
+  /* 焦点对齐模型（v0.18 全量统一）：图片放大 K 倍（每人单独标定，默认 2.65×）后
+     以 left/top 50% 置于容器中心，再用 translate(-FX, -FY) 把原图焦点 (FX, FY)
+     精确移到容器正中心。焦点来自 bust-focus.js 的 [K, FX, FY]，441 位全覆盖；
+     横向把面部中线对齐卡片中线，纵向让面部落在图像区上部约 1/3（胸口以上胸像构图），
+     窄幅立绘按桌面封面宽高比自动加大 K，机械单位以整机居中显示。
+     未命中数据时回退默认：FX=0.5、FY=1/(2×2.65)=0.188679（顶部对齐 + 水平居中）。 */
+  object-fit: contain;
+  object-position: top center;
+  transform: translate(calc(var(--bust-fx, 0.5) * -100%), calc(var(--bust-fy, 0.188679) * -100%));
+  transform-origin: calc(var(--bust-fx, 0.5) * 100%) calc(var(--bust-fy, 0.188679) * 100%);
+  transition: transform 0.55s var(--ease);
+  pointer-events: none;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.42));
+}
+
+.op-card:hover .op-visual--art .op-photo {
+  /* 以焦点为缩放原点，hover 放大时头胸连线中点仍固定在容器中心 */
+  transform: translate(calc(var(--bust-fx, 0.5) * -100%), calc(var(--bust-fy, 0.188679) * -100%)) scale(1.03);
+}
+
+.op-visual--art .op-top,
+.op-visual--art .op-bottom {
+  z-index: 3;
+}
+
+.op-visual--art .op-scrim {
+  display: none;
+}
+
+.op-visual--art:not(.avatar-broken) .op-scrim {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  /* 纯色底上仅保留上下轻量透明暗角，保证顶部 FILE 编号与底部星级 / 职业可读，
+     同时让干员主色大面积露出。 */
+  background:
+    linear-gradient(180deg, rgba(4, 7, 6, 0.42) 0%, rgba(4, 7, 6, 0) 16%, rgba(4, 7, 6, 0) 58%, rgba(4, 7, 6, 0.78) 100%);
+  pointer-events: none;
+}
+
+.op-visual--art:not(.avatar-broken) .op-glyph {
+  opacity: 0;
+}
+
+.op-visual--art:not(.avatar-broken) .op-en-ghost {
+  opacity: 0;
+}
+
+.op-visual--art.avatar-broken .op-glyph {
+  opacity: 0.9;
+}
+
+.op-visual--art.avatar-broken .op-en-ghost {
+  opacity: 0.24;
+}
+
+.op-visual--art.avatar-broken {
+  background: var(--card-bg, var(--op-b));
+}
+
+.op-visual--art:not(.avatar-broken) .op-index {
+  color: #f3f4ec;
+  opacity: 0.86;
+}
+
+.op-visual--art:not(.avatar-broken) .op-rarity {
+  color: #fff;
+}
+
+.op-visual--art:not(.avatar-broken) .op-branch {
+  color: rgba(245, 246, 238, 0.84);
+  opacity: 1;
+}
+
+.op-visual--art:not(.avatar-broken) .op-class-chip {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(0, 0, 0, 0.42);
+}
+
+/* ---------- 干员详情：860px 精英二立绘居中 + 页面背景融合 ---------- */
+.detail-hero--opstage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(44% 78% at 24% 50%, var(--d-a) 0%, transparent 72%),
+    radial-gradient(70% 100% at 4% 96%, var(--d-b) 0%, transparent 76%),
+    linear-gradient(112deg, var(--d-b) 0%, rgba(10, 14, 13, 0) 56%);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.detail-hero--opstage::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 58%;
+  height: 100%;
+  z-index: 1;
+  background: repeating-linear-gradient(118deg, transparent 0 26px, rgba(255, 255, 255, 0.045) 26px 27px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.op-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 主题色薄雾覆盖在立绘之上，把人物与背景色调统一 */
+.op-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 70% at 22% 48%, var(--d-a) 0%, rgba(0, 0, 0, 0) 72%),
+    linear-gradient(0deg, rgba(9, 13, 12, 0.35) 0%, rgba(9, 13, 12, 0) 26%);
+  opacity: 0.16;
+  mix-blend-mode: screen;
+}
+
+.op-stage-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--d-a) 1px, transparent 1px),
+    linear-gradient(90deg, var(--d-a) 1px, transparent 1px);
+  background-size: 72px 72px;
+  opacity: 0.085;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.55) 48%, transparent 78%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.55) 48%, transparent 78%);
+}
+
+.op-stage-ghost {
+  position: absolute;
+  left: 2%;
+  bottom: -0.1em;
+  z-index: 0;
+  max-width: 68%;
+  font-family: var(--font-display);
+  font-size: clamp(110px, 17vw, 250px);
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1.4px var(--d-a);
+  text-stroke: 1.4px var(--d-a);
+  opacity: 0.2;
+  overflow: hidden;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.op-stage-glyph {
+  position: absolute;
+  left: 5%;
+  bottom: 1%;
+  z-index: 0;
+  font-family: "STKaiti", "KaiTi", "FangSong", var(--font-sans);
+  font-size: clamp(200px, 25vw, 360px);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  color: var(--d-a);
+  opacity: 0.1;
+  user-select: none;
+}
+
+.detail-hero--opstage:has(.op-stage-art.avatar-broken) .op-stage-glyph,
+.detail-hero--opstage.op-stage--empty .op-stage-glyph {
+  opacity: 0.3;
+}
+
+.detail-hero--opstage:has(.op-stage-art.avatar-broken) .op-stage-ghost,
+.detail-hero--opstage.op-stage--empty .op-stage-ghost {
+  opacity: 0.3;
+}
+
+/* 立绘目标区（桌面 v0.7）：对齐到详情内容区左侧 65% 栏（与 .detail-op-grid 的 6.5fr 栏同宽），
+   在框内水平 + 垂直双向居中，不设 top/bottom 偏移，contain 等比缩放、完整展示并允许底部渐隐进背景 */
+.op-stage-art {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+  right: auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc((min(100%, var(--container)) - var(--gutter) * 2) * 0.65);
+  transform: none;
+  filter: drop-shadow(0 36px 46px rgba(0, 0, 0, 0.55));
+}
+
+/* 立绘背后的主题色光晕：把人物和背景光连成一体 */
+.op-stage-art::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: 118%;
+  height: 78%;
+  z-index: -1;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, var(--d-a) 0%, rgba(0, 0, 0, 0) 72%);
+  opacity: 0.24;
+  filter: blur(30px);
+  pointer-events: none;
+}
+
+.op-stage-art .op-art-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, rgba(0, 0, 0, 0.72) 88%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 74%, rgba(0, 0, 0, 0.72) 88%, rgba(0, 0, 0, 0) 100%);
+  transition: transform 0.6s var(--ease);
+}
+
+.op-stage-art.op-art--photo .op-art-photo {
+  animation: opArtIn 0.8s var(--ease) both;
+}
+
+@keyframes opArtIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* v0.19 精英二立绘点击放大热区：覆盖在 .op-stage-art 上的透明按钮（不改动立绘取景），
+   .detail-hero-main / .detail-hero-top 在详情 hero 内不拦截指针，空白处点击透传到本按钮 */
+.detail-hero--opstage .detail-hero-main,
+.detail-hero--opstage .detail-hero-top {
+  pointer-events: none;
+}
+
+.detail-hero--opstage .detail-topline,
+.detail-hero--opstage .detail-op-side {
+  pointer-events: auto;
+}
+
+.op-art-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f3f4ec;
+  cursor: zoom-in;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.op-art-trigger:focus-visible {
+  outline: 2px solid var(--d-a, var(--accent));
+  outline-offset: -12px;
+}
+
+.op-art-zoom-hint {
+  position: absolute;
+  top: clamp(16px, 2.4vh, 26px);
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 999px;
+  background: rgba(8, 11, 10, 0.8);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.op-art-zoom-hint svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.op-art-trigger:hover .op-art-zoom-hint,
+.op-art-trigger:focus-visible .op-art-zoom-hint {
+  border-color: var(--d-a, var(--accent));
+  background: rgba(8, 11, 10, 0.94);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.op-stage-art.avatar-broken .op-art-trigger {
+  display: none;
+}
+
+/* 阴影遮罩：柔和压暗文字区 + 底部渐隐 + 覆盖在立绘上的细斜纹 */
+.op-stage-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7, 10, 9, 0.56) 0%, rgba(7, 10, 9, 0) 14%),
+    linear-gradient(0deg, rgba(9, 13, 12, 0.96) 0%, rgba(9, 13, 12, 0.74) 8%, rgba(9, 13, 12, 0) 26%),
+    linear-gradient(90deg, rgba(7, 10, 9, 0.52) 0%, rgba(7, 10, 9, 0) 6%),
+    linear-gradient(90deg, rgba(7, 10, 9, 0) 46%, rgba(7, 10, 9, 0.18) 52%, rgba(7, 10, 9, 0.58) 58%, rgba(7, 10, 9, 0.88) 64%, rgba(7, 10, 9, 0.93) 72%, rgba(7, 10, 9, 0.95) 100%),
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, 0) 0 25px, rgba(255, 255, 255, 0.03) 25px 26px);
+}
+
+/* 文字区轻微提亮，配合遮罩保证在更大立绘前也清晰 */
+.detail-hero--opstage .detail-lead {
+  color: #d9dfd5;
+}
+
+.detail-hero--opstage .op-quote {
+  color: #bcc4b9;
+  border-left-color: var(--d-a, var(--accent));
+}
+
+.detail-hero--opstage .fact dt {
+  color: rgba(236, 238, 226, 0.6);
+}
+
+/* ---------- 人物卡 / 相关干员 / 相关档案小头像（固定精英一头像） ---------- */
+.cast-glyph,
+.related-glyph {
+  position: relative;
+  overflow: hidden;
+}
+
+.cast-glyph .cast-photo,
+.related-glyph .related-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.cast-card--npc .cast-glyph .cast-photo,
+.relation-card--npc .cast-glyph .cast-photo {
+  display: none;
+}
+
+/* ---------- v0.19：干员精英二立绘放大查看浮层（全屏视图） ---------- */
+.art-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.art-lightbox[hidden] {
+  display: none;
+}
+
+.art-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 70% at 50% 46%, rgba(34, 44, 39, 0.55) 0%, rgba(4, 7, 6, 0.9) 70%),
+    rgba(4, 7, 6, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: artLightboxFade 0.22s var(--ease) both;
+}
+
+.art-lightbox-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: clamp(14px, 2.4vh, 26px) clamp(14px, 3vw, 36px) clamp(30px, 4.4vh, 44px);
+  pointer-events: none;
+  animation: artLightboxIn 0.3s var(--ease) both;
+}
+
+.art-lightbox-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.art-lightbox-stage::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(78vw, 880px);
+  height: min(78vh, 760px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--d-a, var(--accent)) 0%, transparent 72%);
+  opacity: 0.26;
+  filter: blur(42px);
+  pointer-events: none;
+}
+
+.art-lightbox-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 30px 48px rgba(0, 0, 0, 0.6));
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.art-lightbox-bar {
+  position: absolute;
+  top: clamp(14px, 2.4vh, 26px);
+  left: clamp(14px, 3vw, 36px);
+  right: clamp(14px, 3vw, 36px);
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.art-lightbox-info {
+  min-width: 0;
+}
+
+.art-lightbox-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--d-a, var(--accent));
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+
+.art-lightbox-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-top: 4px;
+  color: var(--bone, #ecece2);
+  font-size: clamp(16px, 1.8vw, 22px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
+  overflow-wrap: anywhere;
+}
+
+.art-lightbox-title span {
+  color: var(--muted, #939d94);
+  font-family: var(--font-mono);
+  font-size: 0.62em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.art-lightbox-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 15px 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(10, 14, 12, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f3f4ec;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.art-lightbox-close svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art-lightbox-close:hover {
+  border-color: var(--d-a, var(--accent));
+  background: rgba(10, 14, 12, 0.9);
+  color: #fff;
+}
+
+.art-lightbox-close:focus-visible {
+  outline: 2px solid var(--d-a, var(--accent));
+  outline-offset: 2px;
+}
+
+.art-lightbox-hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(8px, 1.6vh, 16px);
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(8, 11, 10, 0.6);
+  color: rgba(226, 231, 220, 0.78);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@keyframes artLightboxFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes artLightboxIn {
+  from { opacity: 0; transform: scale(0.975) translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+  .art-lightbox-panel {
+    padding: 12px 12px 34px;
+  }
+  .art-lightbox-close {
+    width: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+  .art-lightbox-close span {
+    display: none;
+  }
+  .art-lightbox-kicker {
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+  }
+  .art-lightbox-hint {
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-card:hover .op-visual--art .op-photo {
+    transform: translate(calc(var(--bust-fx, 0.5) * -100%), calc(var(--bust-fy, 0.188679) * -100%));
+  }
+  .op-stage-art.op-art--photo .op-art-photo {
+    animation: none;
+  }
+  .art-lightbox-backdrop,
+  .art-lightbox-panel {
+    animation: none;
+  }
+  .op-art-zoom-hint,
+  .art-lightbox-close {
+    transition: none;
+  }
+  .op-art-trigger:hover .op-art-zoom-hint,
+  .op-art-trigger:focus-visible .op-art-zoom-hint {
+    transform: none;
+  }
+}
